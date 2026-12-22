@@ -1,5 +1,18 @@
 # Yinyang Compressor
 
+[Download Yinyang Compressor](https://github.com/javelinmaxx/J-SONIC-YinyangCompressor/releases/latest) · [Suite](https://github.com/javelinmaxx/J-SONIC-Processor-Suite) · [Build guide](https://github.com/javelinmaxx/J-SONIC-Processor-Suite/blob/master/docs/BUILDING.md)
+
+Build this project in the suite at `projects/YinyangCompressor`. The parent checkout provides
+JUCE, shared DSP and UI components, and plugin versions. Run build commands from
+the suite root.
+
+```sh
+git clone --recurse-submodules --shallow-submodules --depth 1 https://github.com/javelinmaxx/J-SONIC-Processor-Suite.git
+cd J-SONIC-Processor-Suite
+cmake -S projects/YinyangCompressor -B build/YinyangCompressor -DCMAKE_BUILD_TYPE=Release
+cmake --build build/YinyangCompressor --config Release --target YinyangCompressor_VST3
+```
+
 The existing JUCE editor uses an experimental OpenGL
 component renderer for the controls, knob glows, and gain-reduction trace.
 The rendering thread is separate from audio processing and the meter keeps its
@@ -242,10 +255,10 @@ Linux VST3 binaries cannot load in Logic on macOS.
 ## Download a Windows VST3 using GitHub Actions
 
 You can build Windows x64 binaries from a Mac using GitHub's hosted runner.
-Open [All Plugins - Windows VST3](../../.github/workflows/all-plugins-windows.yml)
+Open [All Plugins - Windows VST3](https://github.com/javelinmaxx/J-SONIC-Processor-Suite/blob/master/.github/workflows/all-plugins-windows.yml)
 and select a successful run on `master`. Under **Artifacts**, download
 **YinyangCompressor-Windows-x64-VST3** and extract the complete VST3 folder.
-See the [Windows build guide](../../docs/BUILDING.md#windows-vst3) for installation
+See the [Windows build guide](https://github.com/javelinmaxx/J-SONIC-Processor-Suite/blob/master/docs/BUILDING.md#windows-vst3) for installation
 and manual builds.
 
 ## Build VST3 and AU for the current Apple Silicon Mac
@@ -314,4 +327,4 @@ AU type shown in the validation command above.
 See [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) for requirements, decisions, actual
 validation results, and remaining work. JUCE modules are licensed under AGPLv3
 or commercial terms. A commercial JUCE licence may be required for distribution;
-see the repository's [LICENSE.md](../../LICENSE.md).
+see the repository's [LICENSE.md](https://github.com/javelinmaxx/J-SONIC-Processor-Suite/blob/master/LICENSE.md).
