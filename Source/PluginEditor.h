@@ -1,4 +1,5 @@
 #pragma once
+#include "../../Shared/CollapsiblePanel.h"
 #include "../../Shared/ThreeWaySwitch.h"
 #include "../../Shared/PresetStrip.h"
 #include "../../Shared/EditorDimming.h"
@@ -103,6 +104,8 @@ public:
     bool isGpuRendering() const noexcept { return openGLContext.isAttached() && gpuFrameSeen.load (std::memory_order_acquire) && ! softwareFallback; }
 
 private:
+    CollapsiblePanel folding;
+    void paintContent (juce::Graphics&);
     static constexpr int designWidth = 548, designHeight = 726;
     void timerCallback() override;
     void newOpenGLContextCreated() override { gpuFrameSeen.store (false, std::memory_order_relaxed); }

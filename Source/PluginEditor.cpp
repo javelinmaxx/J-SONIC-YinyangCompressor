@@ -1,6 +1,5 @@
 #include "../../Shared/DisplaySmoothing.h"
 #include "PluginEditor.h"
-#include "../../Shared/EditorScaling.h"
 #include "../../Shared/PanelSurface.h"
 #include "../../Shared/AnalogToggleHardware.h"
 #include "../../Shared/EditorTooltips.h"
@@ -131,7 +130,11 @@ YinyangCompressorEditor::YinyangCompressorEditor (YinyangCompressorProcessor& p)
     autoGain.snapToState();
     upward.snapToState();
     lastTick = juce::Time::getMillisecondCounterHiRes() * 0.001;
-    editorScaling::enable (*this, designWidth, designHeight);
+    folding.enable (*this, p.parameters, designWidth, designHeight,
+    {
+        { "SIDECHAIN", {24,464,300,116} },
+        { "TRANSFORMER", {24,592,300,116} }
+    }, {334,110,592,0});
     // JUCE paints this component hierarchy through its OpenGL graphics context.
     // The audio callback never waits for the render thread, and the component
     // remains paintable by JUCE if a host cannot create an OpenGL surface.
@@ -384,8 +387,12 @@ juce::Slider::SliderLayout CompressorLookAndFeel::getSliderLayout (juce::Slider&
 void YinyangCompressorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (theme.background);
+    folding.paint (g, [&] { paintContent (g); });
+}
+
+void YinyangCompressorEditor::paintContent (juce::Graphics& g)
+{
     g.saveState();
-    g.addTransform (editorScaling::transform (*this, designWidth, designHeight));
     g.setGradientFill (juce::ColourGradient (theme.background.brighter (0.015f), 0, 0,
         theme.background.darker (0.06f), 0, static_cast<float> (designHeight), false));
     g.fillRect (0, 0, designWidth, designHeight);
@@ -415,7 +422,7 @@ void YinyangCompressorEditor::paint (juce::Graphics& g)
         g.setColour (theme.grid);
         g.drawHorizontalLine (y, 24, 324);
     }
-    paintMeter (g);
+    if (g.clipRegionIntersects (meterBounds)) paintMeter (g);
     g.restoreState();
     g.restoreState();
 }
@@ -613,7 +620,7 @@ void YinyangCompressorEditor::resized()
     monitor.setBounds (230, up (525), 80, 76);
     transformer.setBounds (241, up (663), 58, 64);
 
-    const auto scale = editorScaling::transform (*this, designWidth, designHeight);
+    const auto scale = folding.scale();
     comparison.setBounds (24, 45, designWidth - 48, suitePresets::Strip::barHeight);
     comparison.setTransform (scale);
     titleHint.setTransform (scale);
@@ -624,6 +631,7 @@ void YinyangCompressorEditor::resized()
     for (auto& label : labels) label.setTransform (scale);
     for (auto* control : { &transformer, &upward, &bypass, &autoGain })
         control->setTransform (scale);
+    folding.layout();
 }
 
 void YinyangCompressorEditor::timerCallback()
@@ -674,8 +682,7 @@ void YinyangCompressorEditor::timerCallback()
     traceReduction = displaySmoothing::follow (traceReduction, gr, elapsed);
     displayedReduction = std::max (traceReduction, displayedReduction * std::exp (-elapsed / 0.25f));
     history.push (now, traceReduction);
-    repaint (editorScaling::repaintArea (*this, designWidth, designHeight,
-                                        meterBounds.translated (0, -30)));
+    repaint (folding.repaintArea (meterBounds.translated (0, -30)));
 }
 
 void YinyangCompressorEditor::applyTheme()
